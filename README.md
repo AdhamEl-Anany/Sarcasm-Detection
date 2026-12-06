@@ -186,6 +186,6 @@ More details are in [`frontend/README.md`](frontend/README.md).
 | 1 | [@mariammohammed12395](https://github.com/mariammohammed12395) | DistilBERT | Data & preprocessing |
 | 2 | [@toqaaashraf62-star](https://github.com/toqaaashraf62-star) | BERT-base | Baseline model |
 | 3 | – | RoBERTa | Evaluation & comparison |
-| 4 | HAMZA | ALBERT | Explainability |
+| 4 | Hamza ([@venomaigo230-boop](https://github.com/venomaigo230-boop)) | ALBERT | Explainability |
 | 5 | [@YMo-svg](https://github.com/YMo-svg) | ELECTRA-small | FastAPI & quantization |
 | 6 | [@AdhamEl-Anany](https://github.com/AdhamEl-Anany) | DeBERTa-v3-small | Front end & real-time |
