@@ -1,33 +1,43 @@
 # Saved Models
 
-The fine-tuned models are too large for GitHub, so each one is stored on Google Drive.
-Every link below is shared as **"Anyone with the link"**, so it opens without signing in.
+The fine-tuned models are too large for GitHub, so they are stored on Google Drive.
+All links are shared as **"Anyone with the link"**, so they open without signing in.
 
-| # | Model | Notebook | Download link | Contents |
+**Shared models folder:** [Sarcasm-Detection models on Google Drive](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=drive_link)
+
+| # | Model | Notebook | Download link | Folder on Drive |
 |---|---|---|---|---|
-| 6 | ELECTRA-small | `06_Sarcasm_ELECTRA_small.ipynb` | [Google Drive](https://drive.google.com/drive/folders/1F-Kb8qt-VWqOB6xwgIqeN-rA4dQkeqPU?usp=sharing) | `model.safetensors`, `config.json`, tokenizer files, `electra-int8-state-dict.pt` (dynamic INT8 quantized weights) |
+| 0 | TF-IDF + Logistic Regression (baseline) | `01_Sarcasm_Data_and_Baseline.ipynb` | Saved with `joblib` (0.7 MB); recreated by running the notebook | – |
+| 2 | DistilBERT | `02_Sarcasm_DistilBERT.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=drive_link) | `distilbert-sarcasm-final` |
+| 3 | BERT-base | `03_Sarcasm_BERT.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=drive_link) | `bert-sarcasm-final` |
+| 5 | ALBERT | `05_Sarcasm_ALBERT.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=drive_link) | `albert-base-v2-sarcasm-final` |
+| 6 | ELECTRA-small | `06_Sarcasm_ELECTRA_small.ipynb` | [ELECTRA folder](https://drive.google.com/drive/folders/1F-Kb8qt-VWqOB6xwgIqeN-rA4dQkeqPU?usp=sharing) | `model.safetensors`, `config.json`, tokenizer files, `electra-int8-state-dict.pt` (dynamic INT8 weights) |
+| 7 | DeBERTa-v3-small | `07_Sarcasm_DeBERTa_v3_small.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=drive_link) | `deberta-v3-small-sarcasm-final` |
 
-## Model details
+Each model folder contains `model.safetensors`, `config.json`, and the tokenizer files, saved with `trainer.save_model()` and `tokenizer.save_pretrained()`.
 
-### ELECTRA-small
-- Base checkpoint: `google/electra-small-discriminator`
-- Fine-tuning: 3 epochs, learning rate `2e-5`, batch size 32, `max_length=64`, seed 42
-- Quantization: PyTorch dynamic INT8 on `nn.Linear` layers
-- Metrics and the FP32 vs INT8 comparison are in `notebooks/06_Sarcasm_ELECTRA_small.ipynb`
-- The FastAPI backend (`api/app.py`) downloads this folder automatically on first start.
+## Training setup (same for every model)
 
-## Adding a model
+- Shared split: `data/train.csv`, `data/val.csv`, `data/test.csv`
+- Input text: `headline` column, `max_length=64`
+- Learning rate `2e-5`, 3 epochs, batch size 32, weight decay `0.01`, seed 42
+- Best epoch selected by validation F1; the test set is used once for the final evaluation
 
-1. Copy the saved model folder (the `SAVE_DIR` from your notebook) to Google Drive.
-2. Right-click the folder > Share > General access: **Anyone with the link**.
-3. Add a row to the table above with the model name, notebook, link, and contents.
+### ELECTRA-small quantization
+- PyTorch dynamic INT8 quantization of the `nn.Linear` layers
+- The FP32 vs INT8 comparison (size, speed, accuracy) is in `notebooks/06_Sarcasm_ELECTRA_small.ipynb`
+- The FastAPI backend (`api/app.py`) downloads the ELECTRA folder automatically on first start.
 
-## Loading a downloaded model
+## How to use a downloaded model
+
+1. Open the Drive link and download the model folder (Drive gives you a `.zip`).
+2. Unzip it into this `models/` folder, e.g. `models/bert-sarcasm-final/`.
+3. Load it:
 
 ```python
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
-path = "models/electra-small-sarcasm-final"   # the folder you downloaded
+path = "models/bert-sarcasm-final"   # the folder you downloaded
 tokenizer = AutoTokenizer.from_pretrained(path)
 model = AutoModelForSequenceClassification.from_pretrained(path).eval()
 ```
