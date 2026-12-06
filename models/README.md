@@ -3,16 +3,16 @@
 The fine-tuned models are too large for GitHub, so they are stored on Google Drive.
 All links are shared as **"Anyone with the link"**, so they open without signing in.
 
-**Shared models folder:** [Sarcasm-Detection models on Google Drive](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=drive_link)
+**Shared models folder:** [Sarcasm-Detection models on Google Drive](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=sharing)
 
 | # | Model | Notebook | Download link | Folder on Drive |
 |---|---|---|---|---|
 | 0 | TF-IDF + Logistic Regression (baseline) | `01_Sarcasm_Data_and_Baseline.ipynb` | Saved with `joblib` (0.7 MB); recreated by running the notebook | – |
-| 2 | DistilBERT | `02_Sarcasm_DistilBERT.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=drive_link) | `distilbert-sarcasm-final` |
-| 3 | BERT-base | `03_Sarcasm_BERT.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=drive_link) | `bert-sarcasm-final` |
-| 5 | ALBERT | `05_Sarcasm_ALBERT.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=drive_link) | `albert-base-v2-sarcasm-final` |
-| 6 | ELECTRA-small | `06_Sarcasm_ELECTRA_small.ipynb` | [ELECTRA folder](https://drive.google.com/drive/folders/1F-Kb8qt-VWqOB6xwgIqeN-rA4dQkeqPU?usp=sharing) | `model.safetensors`, `config.json`, tokenizer files, `electra-int8-state-dict.pt` (dynamic INT8 weights) |
-| 7 | DeBERTa-v3-small | `07_Sarcasm_DeBERTa_v3_small.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=drive_link) | `deberta-v3-small-sarcasm-final` |
+| 2 | DistilBERT | `02_Sarcasm_DistilBERT.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=sharing) | `distilbert-sarcasm-final` |
+| 3 | BERT-base | `03_Sarcasm_BERT.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=sharing) | `bert-sarcasm-final` |
+| 5 | ALBERT | `05_Sarcasm_ALBERT.ipynb` | Link coming soon | `albert-base-v2-sarcasm-final` |
+| 6 | ELECTRA-small | `06_Sarcasm_ELECTRA_small.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=sharing) · [original ELECTRA folder](https://drive.google.com/drive/folders/1F-Kb8qt-VWqOB6xwgIqeN-rA4dQkeqPU?usp=sharing) | `electra-small-sarcasm-final` (the original folder also has `electra-int8-state-dict.pt`, the dynamic INT8 weights) |
+| 7 | DeBERTa-v3-small | `07_Sarcasm_DeBERTa_v3_small.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=sharing) | `deberta-v3-small-sarcasm-final` |
 
 Each model folder contains `model.safetensors`, `config.json`, and the tokenizer files, saved with `trainer.save_model()` and `tokenizer.save_pretrained()`.
 
