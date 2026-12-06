@@ -1,0 +1,28 @@
+# Sarcasm-Detection: dependencies for the notebooks, the saved models, and the API
+# Install with:  pip install -r requirements.txt
+# The API alone only needs api/requirements.txt.
+
+# Deep learning and Hugging Face
+torch>=2.2
+transformers>=4.46,<5
+datasets>=2.19
+accelerate>=0.26
+sentencepiece          # ALBERT and DeBERTa-v3 tokenizers
+protobuf               # tokenizer conversion for DeBERTa-v3
+
+# Data, baseline, and evaluation
+numpy
+pandas
+scikit-learn>=1.9      # the saved baseline (models/tfidf-logreg-sarcasm.joblib) was saved with 1.9
+joblib
+matplotlib
+
+# Running the notebooks locally (Colab already has these)
+notebook
+ipykernel
+
+# FastAPI backend (api/)
+fastapi
+uvicorn
+pydantic>=2
+gdown>=5

@@ -42,7 +42,8 @@ Sarcasm-Detection/
 ├── models/                # saved baseline + download links for the fine-tuned models
 ├── docs/                  # figures used in this README
 ├── api/                   # FastAPI backend (app.py)
-└── frontend/              # real-time web client (index.html)
+├── frontend/              # real-time web client (index.html)
+└── requirements.txt       # all Python dependencies
 ```
 
 | Notebook | Content |
@@ -117,9 +118,13 @@ Quantization halves the model size (−53 %) and costs only 0.25 F1 points. The 
 - Python 3.10+
 - A GPU is recommended for training. All notebooks run on Google Colab with a T4 GPU.
 
+All dependencies (notebooks, saved baseline, API) are listed in [`requirements.txt`](requirements.txt):
+
 ```bash
-pip install "transformers>=4.46,<5" datasets accelerate scikit-learn pandas matplotlib torch
+pip install -r requirements.txt
 ```
+
+In Colab you don't need this: each notebook installs what it needs in its first cell.
 
 ### Run the notebooks
 
