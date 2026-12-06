@@ -7,7 +7,7 @@ All links are shared as **"Anyone with the link"**, so they open without signing
 
 | # | Model | Notebook | Download link | Folder on Drive |
 |---|---|---|---|---|
-| 0 | TF-IDF + Logistic Regression (baseline) | `01_Sarcasm_Data_and_Baseline.ipynb` | Saved with `joblib` (0.7 MB); recreated by running the notebook | – |
+| 0 | TF-IDF + Logistic Regression (baseline) | `01_Sarcasm_Data_and_Baseline.ipynb` | In this repo: [`tfidf-logreg-sarcasm.joblib`](tfidf-logreg-sarcasm.joblib) (0.7 MB) | – |
 | 2 | DistilBERT | `02_Sarcasm_DistilBERT.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=sharing) | `distilbert-sarcasm-final` |
 | 3 | BERT-base | `03_Sarcasm_BERT.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=sharing) | `bert-sarcasm-final` |
 | 5 | ALBERT | `05_Sarcasm_ALBERT.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=sharing) | `albert-base-v2-sarcasm-final` |
@@ -27,6 +27,16 @@ Each model folder contains `model.safetensors`, `config.json`, and the tokenizer
 - PyTorch dynamic INT8 quantization of the `nn.Linear` layers
 - The FP32 vs INT8 comparison (size, speed, accuracy) is in `notebooks/06_Sarcasm_ELECTRA_small.ipynb`
 - The FastAPI backend (`api/app.py`) downloads the ELECTRA folder automatically on first start.
+
+## How to use the baseline
+
+The baseline is a scikit-learn pipeline (TF-IDF + Logistic Regression, `C=10`) saved with `joblib` and scikit-learn 1.9. It expects the stopword-free `clean` text:
+
+```python
+import joblib
+baseline = joblib.load("models/tfidf-logreg-sarcasm.joblib")
+baseline.predict(["area man passionate defender imagines constitution"])   # 1 = sarcastic
+```
 
 ## How to use a downloaded model
 
