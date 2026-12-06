@@ -1,19 +1,20 @@
-import os
 from pathlib import Path
 
 import torch
+import gdown
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
 app = FastAPI(title="ELECTRA Sarcasm Detection API")
 
-# Model location
 MODEL_PATH = (
     Path(__file__).resolve().parent.parent
     / "models"
     / "electra-small-sarcasm-final"
 )
+
+DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1F-Kb8qt-VWqOB6xwgIqeN-rA4dQkeqPU"
 
 tokenizer = None
 model = None
@@ -23,17 +24,28 @@ model = None
 def load_model():
     global tokenizer, model
 
-    if not MODEL_PATH.exists():
-        print(f"Model folder not found: {MODEL_PATH}")
-        return
+    try:
+        MODEL_PATH.mkdir(parents=True, exist_ok=True)
 
-    tokenizer = AutoTokenizer.from_pretrained(str(MODEL_PATH))
-    model = AutoModelForSequenceClassification.from_pretrained(
-        str(MODEL_PATH)
-    )
-    model.eval()
+        if not (MODEL_PATH / "config.json").exists():
+            print("Downloading model from Google Drive...")
+            gdown.download_folder(
+                url=DRIVE_FOLDER_URL,
+                output=str(MODEL_PATH),
+                quiet=False,
+                use_cookies=False
+            )
 
-    print("ELECTRA model loaded successfully!")
+        tokenizer = AutoTokenizer.from_pretrained(str(MODEL_PATH))
+        model = AutoModelForSequenceClassification.from_pretrained(
+            str(MODEL_PATH)
+        )
+        model.eval()
+
+        print("ELECTRA model loaded successfully!")
+
+    except Exception as e:
+        print(f"Model loading failed: {e}")
 
 
 class PredictionRequest(BaseModel):
@@ -73,7 +85,9 @@ def predict(request: PredictionRequest):
     with torch.no_grad():
         outputs = model(**inputs)
         probabilities = torch.softmax(outputs.logits, dim=-1)
-        predicted_class = int(torch.argmax(probabilities, dim=-1).item())
+        predicted_class = int(
+            torch.argmax(probabilities, dim=-1).item()
+        )
 
     return {
         "text": request.text,
@@ -81,5 +95,7 @@ def predict(request: PredictionRequest):
         "label": model.config.id2label.get(
             predicted_class, str(predicted_class)
         ),
-        "confidence": float(probabilities[0][predicted_class].item())
+        "confidence": float(
+            probabilities[0][predicted_class].item()
+        )
     }
