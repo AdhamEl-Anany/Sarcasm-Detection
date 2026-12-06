@@ -10,7 +10,7 @@ All links are shared as **"Anyone with the link"**, so they open without signing
 | 0 | TF-IDF + Logistic Regression (baseline) | `01_Sarcasm_Data_and_Baseline.ipynb` | Saved with `joblib` (0.7 MB); recreated by running the notebook | – |
 | 2 | DistilBERT | `02_Sarcasm_DistilBERT.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=sharing) | `distilbert-sarcasm-final` |
 | 3 | BERT-base | `03_Sarcasm_BERT.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=sharing) | `bert-sarcasm-final` |
-| 5 | ALBERT | `05_Sarcasm_ALBERT.ipynb` | Link coming soon | `albert-base-v2-sarcasm-final` |
+| 5 | ALBERT | `05_Sarcasm_ALBERT.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=sharing) | `albert-base-v2-sarcasm-final` |
 | 6 | ELECTRA-small | `06_Sarcasm_ELECTRA_small.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=sharing) · [original ELECTRA folder](https://drive.google.com/drive/folders/1F-Kb8qt-VWqOB6xwgIqeN-rA4dQkeqPU?usp=sharing) | `electra-small-sarcasm-final` (the original folder also has `electra-int8-state-dict.pt`, the dynamic INT8 weights) |
 | 7 | DeBERTa-v3-small | `07_Sarcasm_DeBERTa_v3_small.ipynb` | [Shared models folder](https://drive.google.com/drive/folders/1f5KaA8kvWGcQNAAODlDtHbuNbxy4eACz?usp=sharing) | `deberta-v3-small-sarcasm-final` |
 
