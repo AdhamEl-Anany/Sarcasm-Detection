@@ -6,7 +6,7 @@ Features:
 - **Real-time:** the headline is sent to the API 300 ms after you stop typing. The result updates without pressing a button.
 - Label with a confidence bar, request latency, and a table of recent predictions.
 - API status indicator, refreshed every 10 s from `GET /health`.
-- Model selector. It sends a `model` field with each request and fills its list from `GET /models` when the API offers it.
+- Model selector, filled from `GET /models`. Every fine-tuned model of the team can be picked. If a model is still downloading on the API side, the page retries automatically.
 - Clear error messages for an empty or invalid input, a model that isn't loaded, or an API that is offline.
 - **Demo mode** (checkbox): gives fake results so you can try the UI without the backend. A "DEMO MODE" badge shows while it is on.
 
@@ -29,27 +29,14 @@ Features:
 
 3. If the API runs on another host or port, change the **API URL** field. The page remembers it.
 
-## Backend requirements
+## API contract used by the page
 
-The browser blocks calls from the page to the API unless CORS is enabled. `api/app.py` needs:
-
-```python
-from fastapi.middleware.cors import CORSMiddleware
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-```
-
-API contract used by the page:
+CORS is already enabled in `api/app.py`, so the page can call the API from any address.
 
 | Endpoint | Request | Response |
 |---|---|---|
-| `GET /health` | – | `{"status": "running", "model_loaded": true}` |
-| `POST /predict` | `{"text": "...", "model": "electra-small"}` (`model` is optional) | `{"label": "Sarcastic", "predicted_class": 1, "confidence": 0.97}` |
-| `GET /models` (optional) | – | `{"models": ["electra-small", "bert-base", ...], "default": "electra-small"}` |
+| `GET /health` | – | `{"status": "running", "model_loaded": true, "default_model": "electra-small", "loaded_models": [...]}` |
+| `GET /models` | – | `{"default": "electra-small", "models": [{"id": "roberta-base", "name": "RoBERTa-base (F1 0.934)", "status": "loaded"}, ...]}` |
+| `POST /predict` | `{"text": "...", "model": "roberta-base"}` (`model` is optional) | `{"model": "roberta-base", "label": "Sarcastic", "predicted_class": 1, "confidence": 0.97}` |
 
-If `/models` doesn't exist, the page shows one "Default model" option and doesn't send `model`.
+If `/models` doesn't exist (older API), the page shows one "Default model" option and doesn't send `model`.
