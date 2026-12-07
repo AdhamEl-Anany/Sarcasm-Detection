@@ -1,0 +1,25 @@
+# Fine-tuned models downloaded by the API or saved by the notebooks (too large for GitHub).
+# Only the baseline and the README in models/ are tracked.
+models/*
+!models/README.md
+!models/.gitkeep
+!models/tfidf-logreg-sarcasm.joblib
+*.part
+
+# Training outputs and checkpoints from the notebooks
+*-sarcasm/
+checkpoint-*/
+results_*.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

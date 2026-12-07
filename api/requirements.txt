@@ -6,3 +6,4 @@ pydantic>=2
 gdown>=5
 sentencepiece
 protobuf
+requests

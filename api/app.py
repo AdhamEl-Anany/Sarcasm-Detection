@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Optional
 
 import gdown
+import requests
 import torch
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,7 +12,7 @@ from pydantic import BaseModel
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
-DRIVE = "https://drive.google.com/drive/folders/"
+DRIVE_FILE_URL = "https://drive.usercontent.google.com/download"
 MAX_LENGTH = 64  # same as training
 
 # Every fine-tuned model of the team. Each one is a folder in the shared Drive folder
@@ -22,7 +23,7 @@ MODELS = {
     "electra-small-int8": {"name": "ELECTRA-small INT8 quantized (F1 0.900)", "folder": "electra-small-sarcasm-final",
                            "drive_id": "1F-Kb8qt-VWqOB6xwgIqeN-rA4dQkeqPU", "int8": "electra-int8-state-dict.pt"},
     "roberta-base": {"name": "RoBERTa-base (F1 0.934)", "folder": "roberta-sarcasm-final",
-                     "drive_id": "1RA6FiFFQQ0YAQPKUTwINj--oCAUpcTCn"},
+                     "drive_id": "1Pjs3ChNW5Gx0eymaA5wfTwHioLYZkx65"},
     "bert-base": {"name": "BERT-base (F1 0.926)", "folder": "bert-sarcasm-final",
                   "drive_id": "128AMtvJ9iBvdt02Emh6ivkILCf5b3Nox"},
     "deberta-v3-small": {"name": "DeBERTa-v3-small (F1 0.925)", "folder": "deberta-v3-small-sarcasm-final",
@@ -40,12 +41,32 @@ loading = set()
 lock = threading.Lock()
 
 
+def download_file(file_id, dest):
+    """Download one public Drive file (confirm=t skips the virus-scan page of large files)."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(dest.name + ".part")
+    with requests.get(DRIVE_FILE_URL, params={"id": file_id, "export": "download", "confirm": "t"},
+                      stream=True, timeout=60) as r:
+        r.raise_for_status()
+        with open(tmp, "wb") as f:
+            for chunk in r.iter_content(chunk_size=1 << 20):
+                f.write(chunk)
+    tmp.replace(dest)
+
+
 def download(cfg):
     path = MODELS_DIR / cfg["folder"]
     if not (path / "config.json").exists():
         print(f"Downloading {cfg['folder']} from Google Drive...")
         path.mkdir(parents=True, exist_ok=True)
-        gdown.download_folder(url=DRIVE + cfg["drive_id"], output=str(path), quiet=False, use_cookies=False)
+        # gdown only lists the folder; the files are fetched directly, config.json last,
+        # so a half-finished download is never mistaken for a complete one.
+        files = gdown.download_folder(id=cfg["drive_id"], output=str(path), skip_download=True,
+                                      quiet=True, use_cookies=False) or []
+        files.sort(key=lambda f: f.path == "config.json")
+        for f in files:
+            print(f"  {cfg['folder']}/{f.path}")
+            download_file(f.id, path / f.path)
     if not (path / "config.json").exists():
         raise FileNotFoundError(f"no model files found in the Drive folder of {cfg['folder']}")
     return path
