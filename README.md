@@ -5,7 +5,7 @@
 This project detects sarcasm in news headlines. It is a binary classification task: is a headline sarcastic or not?
 We fine-tune several pretrained Hugging Face transformers on the same data split and compare them with a classical TF-IDF + Logistic Regression baseline.
 The comparison covers F1 score, model size, and inference speed.
-The best models are served through a FastAPI backend and a real-time web front end.
+All fine-tuned models are served through a FastAPI backend and a real-time web front end.
 
 ---
 
@@ -145,7 +145,7 @@ Download links and loading instructions are in [`models/README.md`](models/READM
 
 ## API (FastAPI)
 
-The backend serves the fine-tuned ELECTRA-small model. On first start, it downloads the model from Google Drive.
+The backend serves **every fine-tuned model of the team**. The client picks one with the `model` field.
 
 ```bash
 cd api
@@ -153,18 +153,24 @@ pip install -r requirements.txt
 uvicorn app:app --reload
 ```
 
+- At startup the API loads the default model, **ELECTRA-small** (small and fast).
+- The other models are downloaded from Google Drive the first time they are requested, then kept in memory. While a model is downloading, `/predict` answers `503` with a "loading" message. Try again a moment later.
+- `electra-small-int8` is the dynamic INT8 version of ELECTRA from the quantization step.
+
 | Endpoint | Description |
 |---|---|
-| `GET /health` | Service status and whether the model is loaded |
-| `POST /predict` | Body `{"text": "..."}`. Returns the label, the predicted class, and the confidence. |
+| `GET /health` | Service status, whether the default model is loaded, and which models are in memory |
+| `GET /models` | All available models, the default, and each model's status (`loaded`, `loading`, `not_loaded`, `error`) |
+| `POST /predict` | Body `{"text": "...", "model": "roberta-base"}` (`model` is optional). Returns the model used, the label, the predicted class, and the confidence. |
+
+Model ids: `electra-small`, `electra-small-int8`, `roberta-base`, `bert-base`, `deberta-v3-small`, `distilbert`, `albert-base-v2`.
 
 Swagger UI is at **http://127.0.0.1:8000/docs**, where you can test every endpoint.
 
 Example:
 
 ```bash
-curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" \
-     -d '{"text": "area man passionate defender of what he imagines constitution to be"}'
+curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json"      -d '{"text": "area man passionate defender of what he imagines constitution to be", "model": "bert-base"}'
 ```
 
 ---
@@ -176,6 +182,8 @@ curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" \
 - the latency of each request,
 - the API status,
 - a table of recent predictions.
+
+A drop-down lets you pick the model, using the list from `GET /models`.
 
 1. Start the API (see above).
 2. Open `frontend/index.html` in a browser, or serve it with `python -m http.server 8080` inside `frontend/`.

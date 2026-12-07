@@ -117,6 +117,7 @@
 <script>
 (() => {
   const DEBOUNCE_MS = 300;
+  const LOADING_RETRY_MS = 3000;
   const HEALTH_EVERY_MS = 10000;
   const MAX_LEN = 500;
   const HISTORY_SIZE = 8;
@@ -218,7 +219,9 @@
     if (!r.ok) {
       let msg = data && data.detail;
       if (Array.isArray(msg)) msg = msg.map((d) => d.msg).join("; ");
-      throw new Error(msg || `Request failed (HTTP ${r.status})`);
+      const err = new Error(msg || `Request failed (HTTP ${r.status})`);
+      err.status = r.status;
+      throw err;
     }
     return data;
   }
@@ -286,6 +289,12 @@
       addHistory(text, res, ms);
     } catch (e) {
       if (e.name === "AbortError" || seq !== requestSeq) return;
+      if (e.status === 503 && /loading/i.test(e.message)) {
+        // The API is downloading / loading the chosen model: keep the request alive and retry.
+        renderError(e.message + " Retrying automatically...");
+        setTimeout(() => { if (seq === requestSeq) run(); }, LOADING_RETRY_MS);
+        return;
+      }
       const offline = e instanceof TypeError;   // fetch network / CORS failure
       renderError(offline
         ? `Can't reach the API at ${apiBase()}. Start it with "uvicorn app:app --reload" in the api/ folder, and make sure CORS is enabled.`

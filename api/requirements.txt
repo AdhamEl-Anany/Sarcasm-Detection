@@ -1,6 +1,8 @@
 fastapi
 uvicorn
 torch
-transformers
-pydantic
-gdown
+transformers>=4.46,<5
+pydantic>=2
+gdown>=5
+sentencepiece
+protobuf

@@ -27,7 +27,9 @@ Each model folder contains `model.safetensors`, `config.json`, and the tokenizer
 ### ELECTRA-small quantization
 - PyTorch dynamic INT8 quantization of the `nn.Linear` layers
 - The FP32 vs INT8 comparison (size, speed, accuracy) is in `notebooks/06_Sarcasm_ELECTRA_small.ipynb`
-- The FastAPI backend (`api/app.py`) downloads the ELECTRA folder automatically on first start.
+- The FastAPI backend (`api/app.py`) can serve both the FP32 model (`electra-small`) and the INT8 model (`electra-small-int8`).
+
+
 
 ## How to use the baseline
 
