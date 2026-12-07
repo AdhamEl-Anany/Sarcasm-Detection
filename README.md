@@ -217,7 +217,6 @@ To use it with the API locally:
 1. Start the API (see above).
 2. Serve the page with `python -m http.server 8080` inside `frontend/`, then open `http://127.0.0.1:8080`.
 
-A **Demo mode** checkbox gives fake results, to try the interface without any model.
 More details are in [`frontend/README.md`](frontend/README.md).
 
 ### Known limitation
