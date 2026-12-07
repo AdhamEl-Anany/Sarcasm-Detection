@@ -1,0 +1,25 @@
+{
+  "model": "ELECTRA-small",
+  "params_M": 13.549,
+  "base_checkpoint": "google/electra-small-discriminator",
+  "fp32_model_size_mb": 51.71,
+  "int8_state_dict_size_mb": 24.54,
+  "fp32_cpu_inference_ms_per_headline": 6.692,
+  "int8_cpu_inference_ms_per_headline": 6.361,
+  "test_metrics_fp32": {
+    "accuracy": 0.90705,
+    "precision": 0.899634,
+    "recall": 0.905605,
+    "f1": 0.902609
+  },
+  "test_metrics_int8": {
+    "accuracy": 0.904595,
+    "precision": 0.896199,
+    "recall": 0.90413,
+    "f1": 0.900147
+  },
+  "quantization": "Dynamic INT8",
+  "training_time_seconds": null,
+  "fp32_gpu_inference_ms_per_headline": null,
+  "int8_gpu_inference_ms_per_headline": null
+}
