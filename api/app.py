@@ -1,4 +1,5 @@
 from pathlib import Path
+from fastapi.middleware.cors import CORSMiddleware
 
 import torch
 import gdown
@@ -7,6 +8,12 @@ from pydantic import BaseModel
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
 app = FastAPI(title="ELECTRA Sarcasm Detection API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 MODEL_PATH = (
     Path(__file__).resolve().parent.parent
