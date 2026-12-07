@@ -1,14 +1,20 @@
-"""Lightweight version of the API for small free servers (Render, 512 MB RAM).
+"""Hosted version of the API (deployed on Vercel's free plan).
 
-Same endpoints and responses as app.py, but it runs the ONNX versions of the models
-(the ones the live website uses, hosted on Hugging Face) with onnxruntime instead of PyTorch.
-To stay inside 512 MB of memory, ELECTRA INT8 (the default, 14 MB) is always kept loaded
-and only one other model is kept in memory at a time.
+Same endpoints and responses as api/app.py, but it runs the ONNX versions of the models
+(the ones the live website uses, hosted on Hugging Face) with onnxruntime instead of PyTorch,
+so it is small enough for a free serverless function. ELECTRA INT8 (the default, 14 MB)
+stays loaded; at most MAX_EXTRA_MODELS other models are kept in memory at a time.
 
-Run locally:  uvicorn app_onnx:app --port 8000   (from the api/ folder)
+Run locally:  uvicorn app:app --port 8000   (from this folder)
 """
 import os
 import threading
+
+# On a serverless host (Vercel) only /tmp is writable and nothing may run after a response,
+# so model files go to /tmp and models are loaded inside the request instead of in the background.
+SERVERLESS = bool(os.environ.get("VERCEL"))
+if SERVERLESS:
+    os.environ.setdefault("HF_HOME", "/tmp/hf")
 from contextlib import asynccontextmanager
 from typing import Optional
 
@@ -33,11 +39,11 @@ MODELS = {
     "distilbert": ("DistilBERT INT8 (F1 0.915)", "sarcasm-distilbert-onnx", "onnx/model_quantized.onnx"),
     "albert-base-v2": ("ALBERT-base-v2 (F1 0.922)", "sarcasm-albert-base-v2-onnx", "onnx/model.onnx"),
 }
-# SKIP_MODELS drops models a small server can't hold (DeBERTa needs ~550 MB, over Render's 512 MB).
+# SKIP_MODELS drops models a small server can't hold (DeBERTa alone needs about 550 MB).
 for skipped in filter(None, os.environ.get("SKIP_MODELS", "").split(",")):
     MODELS.pop(skipped.strip(), None)
 DEFAULT_MODEL = "electra-small-int8"
-MAX_EXTRA_MODELS = int(os.environ.get("MAX_EXTRA_MODELS", "1"))  # models kept besides the default
+MAX_EXTRA_MODELS = int(os.environ.get("MAX_EXTRA_MODELS", "2"))  # models kept besides the default
 
 loaded = {}   # model id -> (tokenizer, session)
 order = []    # non-default models, oldest first
@@ -82,7 +88,10 @@ def start_loading(model_id):
         if model_id in loaded or model_id in loading:
             return
         loading.add(model_id)
-    threading.Thread(target=load_model, args=(model_id,), daemon=True).start()
+    if SERVERLESS:
+        load_model(model_id)  # finishes before the response is sent
+    else:
+        threading.Thread(target=load_model, args=(model_id,), daemon=True).start()
 
 
 @asynccontextmanager
@@ -144,6 +153,9 @@ def predict(request: PredictionRequest):
         raise HTTPException(status_code=400, detail="Text cannot be empty")
 
     entry = loaded.get(model_id)
+    if entry is None and SERVERLESS:
+        start_loading(model_id)
+        entry = loaded.get(model_id)
     if entry is None:
         if model_id in errors and model_id not in loading:
             error = errors[model_id]
