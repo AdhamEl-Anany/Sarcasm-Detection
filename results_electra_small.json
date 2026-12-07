@@ -19,7 +19,8 @@
     "f1": 0.900147
   },
   "quantization": "Dynamic INT8",
-  "training_time_seconds": null,
+  "training_time_seconds": 140.2,
   "fp32_gpu_inference_ms_per_headline": null,
-  "int8_gpu_inference_ms_per_headline": null
+  "int8_gpu_inference_ms_per_headline": null,
+  "int8_gpu_inference_ms_per_headline_note": "Not applicable: PyTorch dynamic INT8 quantization runs on CPU only."
 }
