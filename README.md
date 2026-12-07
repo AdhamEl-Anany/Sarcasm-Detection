@@ -72,6 +72,8 @@ Every transformer model uses the same:
 
 The baseline's regularization strength `C` is tuned on the validation set. The best value is `C = 10`.
 
+**Hyperparameters.** The baseline's `C` is tuned on the validation set. The transformers share one fixed training budget on purpose: giving each model its own learning rate or number of epochs would make the comparison measure the tuning effort instead of the model. The settings follow the usual fine-tuning recipe for these checkpoints (a small learning rate, 2e-5, and a few epochs), and the only choice made per model is the best of the 3 epochs, by validation F1.
+
 ---
 
 ## Results
@@ -112,6 +114,25 @@ PyTorch dynamic INT8 quantization of the `nn.Linear` layers, measured on CPU:
 | Dynamic INT8 | 0.9046 | 0.9001 | 24.54 | 6.36 |
 
 Quantization halves the model size (−53 %) and costs only 0.25 F1 points. The speedup on CPU is small (about 5 %).
+
+### Explainability (LIME)
+
+Notebook `09_Sarcasm_Explainability.ipynb` runs LIME on all seven models (the six transformers and the baseline) on the same test set. LIME removes words from a headline and watches how the predicted probability changes, so it shows which words pushed the model towards *Sarcastic* (green) or *Not sarcastic* (red).
+
+**RoBERTa-base on 12 test headlines:** correct sarcastic, correct not sarcastic, missed sarcasm, and false alarms (one row each).
+
+![LIME word weights for RoBERTa-base](docs/lime_roberta_examples.png)
+
+**The words that matter most, per model** (mean LIME weight over the same 100 random test headlines):
+
+![Mean LIME word weights per model](docs/lime_word_heatmap.png)
+
+What the explanations show:
+- **The models rely on the same signal words.** *nation* and *man* push towards *Sarcastic* in all seven models (typical of The Onion style, for example "nation's ..." and "man ..."), and *trump* pushes towards *Not sarcastic* in six of them.
+- **The explanations can be trusted.** Deleting the top LIME word moved the probability in the direction LIME predicted in 10 to 12 of 12 headlines for every model.
+- **The transformers agree with each other more than with the baseline.** The Spearman correlation of their word weights is 0.57–0.84 between transformers, and 0.41–0.68 with TF-IDF, which only sees content words without order.
+- **Some headlines are hard for every model.** 46 of 2,851 test headlines (1.6 %) are wrong in all six transformers, often with no clear sarcastic word (for example "those we lost in 2011"). Their labels come from the source website, not from the text.
+- **Error types differ.** RoBERTa misses sarcasm more often than it raises false alarms (135 vs 43); DistilBERT and ALBERT do the opposite (76 vs 136 and 70 vs 148).
 
 ---
 
