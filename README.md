@@ -38,10 +38,11 @@ Stopwords are kept for the transformers because words like *not*, *why* or *just
 ```
 Sarcasm-Detection/
 ├── data/                  # shared train / val / test split (CSV)
-├── notebooks/             # one notebook per model + shared data & baseline notebook
+├── notebooks/             # data & baseline, one notebook per model, comparison, explainability
 ├── models/                # saved baseline + download links for the fine-tuned models
 ├── docs/                  # figures used in this README
 ├── api/                   # FastAPI backend (app.py, Dockerfile)
+├── hosted_api/            # lightweight ONNX API deployed on Vercel
 ├── frontend/              # real-time web client (index.html), published to GitHub Pages
 └── requirements.txt       # all Python dependencies
 ```
@@ -55,6 +56,8 @@ Sarcasm-Detection/
 | `05_Sarcasm_ALBERT.ipynb` | ALBERT-base-v2 fine-tuning and evaluation |
 | `06_Sarcasm_ELECTRA_small.ipynb` | ELECTRA-small fine-tuning, evaluation, and dynamic INT8 quantization |
 | `07_Sarcasm_DeBERTa_v3_small.ipynb` | DeBERTa-v3-small fine-tuning and evaluation |
+| `08_Sarcasm_Comparison.ipynb` | Comparison of all models and the baseline: results table, F1 and size-vs-F1 plots, discussion of the best model and trade-offs |
+| `09_Sarcasm_Explainability.ipynb` | LIME explanations for all models: per-headline word weights, a word-removal check, the words each model relies on, agreement between models, and headlines every model gets wrong |
 
 ---
 
