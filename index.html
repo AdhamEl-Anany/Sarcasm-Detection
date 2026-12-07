@@ -30,7 +30,8 @@
   .dot.ok { background: var(--plain); } .dot.warn { background: var(--warn); } .dot.down { background: var(--err); }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-top: 20px; }
   .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
-  .row > label { flex: 1 1 200px; }
+  .row > label { flex: 1 1 200px; min-width: 0; }
+  input, select, textarea { box-sizing: border-box; max-width: 100%; }
   label span { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 4px; }
   input, select, textarea { width: 100%; font: inherit; color: var(--text); background: var(--bg);
        border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
@@ -84,7 +85,7 @@
 
   <section class="card">
     <div class="row">
-      <label style="flex:0 0 210px"><span>Runs on</span>
+      <label><span>Runs on</span>
         <select id="engine">
           <option value="browser">Your browser (no server)</option>
           <option value="api">FastAPI server</option>
@@ -111,10 +112,12 @@
 
   <section class="card">
     <h2>Recent predictions</h2>
+    <div style="overflow-x:auto">
     <table>
       <thead><tr><th>Headline</th><th>Prediction</th><th class="num">Confidence</th><th class="num">Latency</th></tr></thead>
       <tbody id="history"><tr><td colspan="4" class="placeholder">Nothing yet.</td></tr></tbody>
     </table>
+    </div>
   </section>
 
   <footer>Sarcasm-Detection · models run in your browser (ONNX, transformers.js) or on the FastAPI backend (<code>/health</code>, <code>/models</code>, <code>/predict</code>)</footer>
