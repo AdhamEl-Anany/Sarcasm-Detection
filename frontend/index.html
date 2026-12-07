@@ -166,11 +166,14 @@
   ];
   const DEFAULT_BROWSER_MODEL = "electra-small-int8";
 
-  const isLiveSite = location.hostname.endsWith("github.io");
+  // Opened from this computer (localhost or a file) -> the local FastAPI server is the default.
+  // Anywhere else (GitHub Pages, a phone) the models run in the browser.
+  const isLocal = ["localhost", "127.0.0.1", "[::1]", ""].includes(location.hostname);
   const saved = JSON.parse(localStorage.getItem("sarcasm-ui") || "{}");
   if (saved.apiUrl) els.apiUrl.value = saved.apiUrl;
   if (saved.demo) els.demo.checked = true;
-  els.engine.value = saved.engine || (isLiveSite ? "browser" : "api");
+  els.engine.value = saved.engine || (isLocal ? "api" : "browser");
+  let autoFallback = !isLocal;   // off the local machine, an unreachable API falls back to the browser once
   const persist = () => localStorage.setItem("sarcasm-ui", JSON.stringify(
     { engine: els.engine.value, apiUrl: els.apiUrl.value, demo: els.demo.checked, model: els.model.value }));
 
@@ -199,12 +202,20 @@
       if (h.model_loaded === false) setStatus("warn", "API up, model not loaded");
       else setStatus("ok", "API online");
     } catch {
+      if (autoFallback && !isDemo()) {
+        autoFallback = false;
+        els.engine.value = "browser";
+        syncEngineUi(); persist(); checkHealth(); loadModels().then(run);
+        return;
+      }
       setStatus("down", "API offline");
     }
   }
 
   // ---------- model list (GET /models is optional) ----------
+  let modelsSeq = 0;
   async function loadModels() {
+    const seq = ++modelsSeq;   // a slow API answer must not overwrite a newer list
     let models = FALLBACK_MODELS, def = "";
     if (isBrowser()) {
       models = BROWSER_MODELS;
@@ -222,6 +233,7 @@
         }
       } catch { /* endpoint not available yet: keep the fallback */ }
     }
+    if (seq !== modelsSeq) return;
     const keep = els.model.value || saved.model || def;
     els.model.innerHTML = models.map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join("");
     if ([...els.model.options].some((o) => o.value === keep)) els.model.value = keep;
@@ -399,6 +411,7 @@
   els.text.addEventListener("input", schedule);
   els.model.addEventListener("change", () => { persist(); run(); });
   els.engine.addEventListener("change", () => {
+    autoFallback = false;
     syncEngineUi(); persist(); checkHealth(); loadModels().then(run);
   });
   els.demo.addEventListener("change", () => {
