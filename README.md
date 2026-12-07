@@ -75,17 +75,18 @@ The baseline's regularization strength `C` is tuned on the validation set. The b
 
 All scores are on the **test set** (2,851 headlines). Precision, recall, and F1 are for the *sarcastic* class.
 
-| Model | Accuracy | Precision | Recall | F1 | Params (M) | Size (MB) | Train time (s) | Inference (ms / headline) |
-|---|---|---|---|---|---|---|---|---|
-| TF-IDF + LogReg (baseline) | 0.7836 | 0.7739 | 0.7699 | 0.7719 | 0.02 | 0.7 | 3 | 0.05 |
-| DistilBERT | 0.9256 | 0.9040 | 0.9440 | 0.9235 | 67.0 | 268.8 | 139 | 0.30 |
-| BERT-base | 0.9302 | 0.9333 | 0.9189 | 0.9260 | 109.5 | 438.9 | 247 | 0.48 |
-| RoBERTa-base | **0.9386** | 0.9610 | 0.9078 | **0.9336** | 124.6 | 503.4 | 260 | 0.52 |
-| ALBERT-base-v2 | 0.9235 | 0.8968 | 0.9484 | 0.9219 | 11.7 | 49.0 | 197 | 0.83 |
-| ELECTRA-small | 0.9071 | 0.8996 | 0.9056 | 0.9026 | 13.5 | 51.7 | – | 6.69 † |
-| DeBERTa-v3-small | 0.9302 | 0.9447 | 0.9063 | 0.9251 | 141.9 | 570.1 | 341 | 1.86 |
+| Model | Accuracy | Precision | Recall | F1 | Params (M) | Size (MB) | Train time (s) | Inference (ms / headline) | CPU inference (ms / headline) ‡ |
+|---|---|---|---|---|---|---|---|---|---|
+| TF-IDF + LogReg (baseline) | 0.7836 | 0.7739 | 0.7699 | 0.7719 | 0.02 | 0.7 | 3 | 0.05 | – |
+| DistilBERT | 0.9256 | 0.9040 | 0.9440 | 0.9235 | 67.0 | 268.8 | 139 | 0.30 | 9.65 |
+| BERT-base | 0.9302 | 0.9333 | 0.9189 | 0.9260 | 109.5 | 438.9 | 247 | 0.48 | 17.99 |
+| RoBERTa-base | **0.9386** | 0.9610 | 0.9078 | **0.9336** | 124.6 | 503.4 | 260 | 0.52 | 20.68 |
+| ALBERT-base-v2 | 0.9235 | 0.8968 | 0.9484 | 0.9219 | 11.7 | 49.0 | 197 | 0.83 | 24.34 |
+| ELECTRA-small | 0.9071 | 0.8996 | 0.9056 | 0.9026 | 13.5 | 51.7 | – | 6.69 † | 3.96 |
+| DeBERTa-v3-small | 0.9302 | 0.9447 | 0.9063 | 0.9251 | 141.9 | 570.1 | 341 | 1.86 | 21.58 |
 
 † ELECTRA's inference time was measured on **CPU**. All other transformers were timed on a T4 GPU, so this number is not directly comparable.
+‡ All transformers timed the same way on the same CPU (4 threads, whole test set, batch 64, FP32 PyTorch), so this column compares every model fairly. ELECTRA-small INT8 takes 3.31 ms on the same setup.
 "–" means the value is not reported in that model's notebook.
 
 ![Test F1 and model size per model](docs/model_comparison.png)
