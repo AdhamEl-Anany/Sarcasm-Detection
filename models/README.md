@@ -29,7 +29,9 @@ Each model folder contains `model.safetensors`, `config.json`, and the tokenizer
 - The FP32 vs INT8 comparison (size, speed, accuracy) is in `notebooks/06_Sarcasm_ELECTRA_small.ipynb`
 - The FastAPI backend (`api/app.py`) can serve both the FP32 model (`electra-small`) and the INT8 model (`electra-small-int8`).
 
+## Used by the API
 
+`api/app.py` downloads each model from the folders above the first time it is requested, into this `models/` folder.
 
 ## How to use the baseline
 
