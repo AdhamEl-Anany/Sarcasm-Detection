@@ -82,7 +82,7 @@ All scores are on the **test set** (2,851 headlines). Precision, recall, and F1 
 | BERT-base | 0.9302 | 0.9333 | 0.9189 | 0.9260 | 109.5 | 438.9 | 247 | 0.48 |
 | RoBERTa-base | **0.9386** | 0.9610 | 0.9078 | **0.9336** | 124.6 | 503.4 | 260 | 0.52 |
 | ALBERT-base-v2 | 0.9235 | 0.8968 | 0.9484 | 0.9219 | 11.7 | 49.0 | 197 | 0.83 |
-| ELECTRA-small | 0.9071 | 0.8996 | 0.9056 | 0.9026 | – | 51.7 | – | 6.69 † |
+| ELECTRA-small | 0.9071 | 0.8996 | 0.9056 | 0.9026 | 13.5 | 51.7 | – | 6.69 † |
 | DeBERTa-v3-small | 0.9302 | 0.9447 | 0.9063 | 0.9251 | 141.9 | 570.1 | 341 | 1.86 |
 
 † ELECTRA's inference time was measured on **CPU**. All other transformers were timed on a T4 GPU, so this number is not directly comparable.

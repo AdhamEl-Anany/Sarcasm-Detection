@@ -9,7 +9,6 @@ models/*
 # Training outputs and checkpoints from the notebooks
 *-sarcasm/
 checkpoint-*/
-results_*.json
 
 # Python
 __pycache__/
