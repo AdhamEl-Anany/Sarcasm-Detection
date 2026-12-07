@@ -128,6 +128,9 @@
   const DEBOUNCE_MS = 300;
   const LOADING_RETRY_MS = 3000;
   const HEALTH_EVERY_MS = 10000;
+  // The team API hosted on Render (free plan: it sleeps after 15 idle minutes and takes up to a minute to wake).
+  const HOSTED_API = "https://sarcasm-detection-api.onrender.com";
+  const WAKE_TIMEOUT_MS = 90000;
   const MAX_LEN = 500;
   const HISTORY_SIZE = 8;
   const FALLBACK_MODELS = [{ id: "", name: "Default model (served by the API)" }];
@@ -169,10 +172,14 @@
   // Opened from this computer (localhost or a file) -> the local FastAPI server is the default.
   // Anywhere else (GitHub Pages, a phone) the models run in the browser.
   const isLocal = ["localhost", "127.0.0.1", "[::1]", ""].includes(location.hostname);
-  const saved = JSON.parse(localStorage.getItem("sarcasm-ui") || "{}");
-  if (saved.apiUrl) els.apiUrl.value = saved.apiUrl;
+  const STORAGE_KEY = "sarcasm-ui-v2";
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  // Off this computer, a localhost or temporary tunnel address can't work: use the hosted API instead.
+  const unusable = (u) => !isLocal && /\/\/(localhost|127\.0\.0\.1|\[::1\])|trycloudflare\.com/.test(u || "");
+  if (!isLocal) els.apiUrl.value = HOSTED_API;
+  if (saved.apiUrl && !unusable(saved.apiUrl)) els.apiUrl.value = saved.apiUrl;
   if (saved.demo) els.demo.checked = true;
-  els.engine.value = saved.engine || (isLocal ? "api" : "browser");
+  els.engine.value = saved.engine || "api";
   // A shared link can point the page at an API, e.g. ?api=https://xyz.trycloudflare.com
   const apiParam = new URLSearchParams(location.search).get("api");
   if (apiParam && /^https?:\/\//.test(apiParam)) {
@@ -181,7 +188,7 @@
     els.demo.checked = false;
   }
   let autoFallback = !isLocal;   // off the local machine, an unreachable API falls back to the browser once
-  const persist = () => localStorage.setItem("sarcasm-ui", JSON.stringify(
+  const persist = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(
     { engine: els.engine.value, apiUrl: els.apiUrl.value, demo: els.demo.checked, model: els.model.value }));
 
   const apiBase = () => els.apiUrl.value.trim().replace(/\/+$/, "");
@@ -199,15 +206,22 @@
   }
 
   // ---------- API health ----------
+  let checking = false, apiSeen = false;
   async function checkHealth() {
     if (isDemo()) { setStatus("warn", "Demo mode: API not used"); return; }
     if (isBrowser()) { setStatus("ok", "Runs in your browser"); return; }
+    if (checking) return;
+    checking = true;
+    // The first check of a remote API waits long enough for a sleeping free server to wake up.
+    const waking = !isLocal && !apiSeen;
+    if (waking) setStatus("warn", "Waking up the API server (can take up to a minute)...");
     try {
-      const r = await fetch(apiBase() + "/health", { signal: AbortSignal.timeout(4000) });
+      const r = await fetch(apiBase() + "/health", { signal: AbortSignal.timeout(waking ? WAKE_TIMEOUT_MS : 4000) });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const h = await r.json();
       if (h.model_loaded === false) setStatus("warn", "API up, model not loaded");
       else setStatus("ok", "API online");
+      if (!apiSeen) { apiSeen = true; loadModels().then(run); }
     } catch {
       if (autoFallback && !isDemo()) {
         autoFallback = false;
@@ -216,6 +230,8 @@
         return;
       }
       setStatus("down", "API offline");
+    } finally {
+      checking = false;
     }
   }
 

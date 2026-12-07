@@ -1,0 +1,20 @@
+# Render Blueprint: hosts the lightweight API (api/app_onnx.py) on Render's free plan.
+# Render redeploys it automatically when these API files change on main.
+services:
+  - type: web
+    name: sarcasm-detection-api
+    runtime: python
+    plan: free
+    rootDir: api
+    buildCommand: pip install -r requirements-onnx.txt
+    startCommand: uvicorn app_onnx:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - api/app_onnx.py
+        - api/requirements-onnx.txt
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SKIP_MODELS
+        value: deberta-v3-small

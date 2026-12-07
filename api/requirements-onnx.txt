@@ -1,0 +1,8 @@
+# Lightweight API (app_onnx.py) for small free servers such as Render
+fastapi
+uvicorn
+pydantic>=2
+onnxruntime
+tokenizers
+huggingface_hub
+numpy
