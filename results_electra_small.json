@@ -18,11 +18,11 @@
   },
   "fp32_model_size_mb": 51.709,
   "int8_state_dict_size_mb": 24.543,
-  "fp32_cpu_inference_ms_per_headline": 7.3467,
-  "int8_cpu_inference_ms_per_headline": 6.4264,
-  "training_time_seconds": 215.12,
+  "fp32_cpu_inference_ms_per_headline": 7.6866,
+  "int8_cpu_inference_ms_per_headline": 6.8971,
+  "training_time_seconds": 210.33,
   "params_M": 13.549,
-  "fp32_gpu_inference_ms_per_headline": 0.3648,
+  "fp32_gpu_inference_ms_per_headline": 0.5296,
   "int8_gpu_inference_ms_per_headline": null,
   "quantization": "PyTorch dynamic quantization of torch.nn.Linear layers to qint8"
 }
