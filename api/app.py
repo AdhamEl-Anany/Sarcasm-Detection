@@ -1,3 +1,4 @@
+import os
 import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -11,7 +12,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
+# Where downloaded models are stored (repo's models/ folder by default; set MODELS_DIR on a server).
+MODELS_DIR = Path(os.environ.get("MODELS_DIR", Path(__file__).resolve().parent.parent / "models"))
 DRIVE_FILE_URL = "https://drive.usercontent.google.com/download"
 MAX_LENGTH = 64  # same as training
 
@@ -104,7 +106,25 @@ def start_loading(model_id):
 @asynccontextmanager
 async def lifespan(app):
     start_loading(DEFAULT_MODEL)
+    # PRELOAD_MODELS=all (used on the hosted demo) loads every model in the background at startup,
+    # so users never wait for a download.
+    if os.environ.get("PRELOAD_MODELS") == "all":
+        threading.Thread(target=preload_all, daemon=True).start()
     yield
+
+
+def preload_all():
+    for model_id in MODELS:
+        if model_id not in loaded:
+            load_model_sync(model_id)
+
+
+def load_model_sync(model_id):
+    with lock:
+        if model_id in loaded or model_id in loading:
+            return
+        loading.add(model_id)
+    load_model(model_id)
 
 
 app = FastAPI(title="Sarcasm Detection API", lifespan=lifespan)

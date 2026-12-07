@@ -29,6 +29,21 @@ Each model folder contains `model.safetensors`, `config.json`, and the tokenizer
 - The FP32 vs INT8 comparison (size, speed, accuracy) is in `notebooks/06_Sarcasm_ELECTRA_small.ipynb`
 - The FastAPI backend (`api/app.py`) can serve both the FP32 model (`electra-small`) and the INT8 model (`electra-small-int8`).
 
+## ONNX versions (used by the live website)
+
+The website runs the models in the browser. Each model was exported to ONNX with Hugging Face Optimum and uploaded to the Hugging Face Hub:
+
+| Model | Hugging Face repo | File used | Test F1 |
+|---|---|---|---|
+| ELECTRA-small | [sarcasm-electra-small-onnx](https://huggingface.co/Adham38981q/sarcasm-electra-small-onnx) | `onnx/model.onnx` (FP32) and `onnx/model_quantized.onnx` (INT8) | 0.903 / 0.898 |
+| RoBERTa-base | [sarcasm-roberta-base-onnx](https://huggingface.co/Adham38981q/sarcasm-roberta-base-onnx) | `onnx/model_quantized.onnx` (INT8) | 0.935 |
+| BERT-base | [sarcasm-bert-base-onnx](https://huggingface.co/Adham38981q/sarcasm-bert-base-onnx) | `onnx/model_quantized.onnx` (INT8) | 0.921 |
+| DeBERTa-v3-small | [sarcasm-deberta-v3-small-onnx](https://huggingface.co/Adham38981q/sarcasm-deberta-v3-small-onnx) | `onnx/model_quantized.onnx` (INT8 embeddings only) | 0.923 |
+| DistilBERT | [sarcasm-distilbert-onnx](https://huggingface.co/Adham38981q/sarcasm-distilbert-onnx) | `onnx/model_quantized.onnx` (INT8) | 0.915 |
+| ALBERT-base-v2 | [sarcasm-albert-base-v2-onnx](https://huggingface.co/Adham38981q/sarcasm-albert-base-v2-onnx) | `onnx/model.onnx` (FP32) | 0.922 |
+
+The F1 scores are measured on the test set with these exact files. The comparison with PyTorch is in the main README.
+
 ## Used by the API
 
 `api/app.py` downloads each model from the folders above the first time it is requested, into this `models/` folder.

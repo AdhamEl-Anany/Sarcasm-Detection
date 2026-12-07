@@ -1,6 +1,12 @@
 # Front end: live sarcasm detector
 
-A single-file web client (`index.html`, plain HTML + JavaScript, no build step) that calls the team's FastAPI backend.
+A single-file web client (`index.html`, plain HTML + JavaScript, no build step).
+
+**Live version:** https://adhamel-anany.github.io/Sarcasm-Detection/ (GitHub Pages serves the `gh-pages` branch, which holds a copy of this folder. To publish changes: `git subtree push --prefix frontend origin gh-pages`).
+
+The page can run the models in two ways (the **Runs on** selector):
+- **Your browser (no server):** transformers.js downloads the ONNX models from the Hugging Face Hub, caches them, and runs them locally. Default on the live website.
+- **FastAPI server:** the page calls the team's API. Default when the page is opened locally.
 
 Features:
 - **Real-time:** the headline is sent to the API 300 ms after you stop typing. The result updates without pressing a button.

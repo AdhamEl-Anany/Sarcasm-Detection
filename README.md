@@ -5,7 +5,7 @@
 This project detects sarcasm in news headlines. It is a binary classification task: is a headline sarcastic or not?
 We fine-tune several pretrained Hugging Face transformers on the same data split and compare them with a classical TF-IDF + Logistic Regression baseline.
 The comparison covers F1 score, model size, and inference speed.
-All fine-tuned models are served through a FastAPI backend and a real-time web front end.
+All fine-tuned models are served through a FastAPI backend and a real-time web front end, which is also online as a [live website](https://adhamel-anany.github.io/Sarcasm-Detection/).
 
 ---
 
@@ -41,8 +41,8 @@ Sarcasm-Detection/
 ├── notebooks/             # one notebook per model + shared data & baseline notebook
 ├── models/                # saved baseline + download links for the fine-tuned models
 ├── docs/                  # figures used in this README
-├── api/                   # FastAPI backend (app.py)
-├── frontend/              # real-time web client (index.html)
+├── api/                   # FastAPI backend (app.py, Dockerfile)
+├── frontend/              # real-time web client (index.html), published to GitHub Pages
 └── requirements.txt       # all Python dependencies
 ```
 
@@ -175,21 +175,52 @@ curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json"  
 
 ---
 
+## Live website
+
+**Try it online: [https://adhamel-anany.github.io/Sarcasm-Detection/](https://adhamel-anany.github.io/Sarcasm-Detection/)**
+
+The website is hosted on GitHub Pages and needs no server: the fine-tuned models run **inside your browser** with [transformers.js](https://huggingface.co/docs/transformers.js).
+Each model was exported to ONNX, compressed, and uploaded to the Hugging Face Hub (links in [`models/README.md`](models/README.md)).
+The first time you pick a model, the browser downloads it once and caches it. After that, predictions take a few milliseconds.
+
+| Model in the browser | Format | Download | Test F1 (ONNX) | Test F1 (PyTorch) |
+|---|---|---|---|---|
+| ELECTRA-small INT8 | dynamic INT8 | 14 MB | 0.898 | 0.900 |
+| ELECTRA-small | FP32 | 54 MB | 0.903 | 0.903 |
+| ALBERT-base-v2 | FP32 | 47 MB | 0.922 | 0.922 |
+| DistilBERT | dynamic INT8 | 67 MB | 0.915 | 0.924 |
+| BERT-base | dynamic INT8 | 110 MB | 0.921 | 0.926 |
+| RoBERTa-base | dynamic INT8 | 125 MB | 0.935 | 0.934 |
+| DeBERTa-v3-small | INT8 embeddings only | 273 MB | 0.923 | 0.925 |
+
+All ONNX scores were measured on the full test set (2,851 headlines) with the exact files the website downloads.
+Full INT8 quantization broke two models: ALBERT dropped to F1 0.852 (probably because its weights are shared across all 12 layers, so the same rounding error repeats in every layer) and DeBERTa-v3 to 0.883. ALBERT is therefore served in FP32 (it is small anyway), and for DeBERTa only the 128k-token embedding table is quantized, which keeps F1 at 0.923.
+
 ## Front end (real-time)
 
-`frontend/index.html` is a single-file web client. It sends the headline to the API **as you type** (300 ms after you stop typing) and shows:
+`frontend/index.html` is a single-file web client. It predicts **as you type** (300 ms after you stop typing) and shows:
 - the label and a confidence bar,
-- the latency of each request,
-- the API status,
+- the latency of each prediction,
+- the status (browser mode or API health),
 - a table of recent predictions.
 
-A drop-down lets you pick the model, using the list from `GET /models`.
+The **Runs on** selector chooses where the model runs:
+- **Your browser (no server):** the ONNX models above. This is the default on the live website.
+- **FastAPI server:** the page calls `POST /predict` on the API (see above). The model list comes from `GET /models`. This is the default when you open the page locally.
 
+To use it with the API locally:
 1. Start the API (see above).
-2. Open `frontend/index.html` in a browser, or serve it with `python -m http.server 8080` inside `frontend/`.
+2. Serve the page with `python -m http.server 8080` inside `frontend/`, then open `http://127.0.0.1:8080`.
 
-A **Demo mode** checkbox lets you try the interface without the backend. Its results are fake.
+A **Demo mode** checkbox gives fake results, to try the interface without any model.
 More details are in [`frontend/README.md`](frontend/README.md).
+
+### Known limitation
+
+The models learned the style of *The Onion* headlines, not sarcasm in general.
+A conversational sentence such as "what a nice day, i lost a chess game!" is classified as **not sarcastic** by all seven models, with high confidence.
+Rewritten as a headline, "area man thrilled to lose chess game" is classified as **sarcastic** by all of them.
+A high confidence score does not mean the prediction is correct: it only means the input looks like the training data of one class.
 
 ---
 
