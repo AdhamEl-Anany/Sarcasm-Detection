@@ -84,10 +84,16 @@
 
   <section class="card">
     <div class="row">
-      <label><span>API URL</span><input id="apiUrl" value="http://127.0.0.1:8000" spellcheck="false"></label>
+      <label style="flex:0 0 210px"><span>Runs on</span>
+        <select id="engine">
+          <option value="browser">Your browser (no server)</option>
+          <option value="api">FastAPI server</option>
+        </select>
+      </label>
+      <label id="apiUrlWrap"><span>API URL</span><input id="apiUrl" value="http://127.0.0.1:8000" spellcheck="false"></label>
       <label><span>Model</span><select id="model"></select></label>
       <label class="toggle" style="flex:0 0 auto; padding-bottom:8px">
-        <input type="checkbox" id="demo"> Demo mode (no API)
+        <input type="checkbox" id="demo"> Demo mode (fake results)
       </label>
     </div>
   </section>
@@ -111,7 +117,7 @@
     </table>
   </section>
 
-  <footer>Sarcasm-Detection · front end calls the FastAPI backend (<code>/health</code>, <code>/predict</code>, optional <code>/models</code>)</footer>
+  <footer>Sarcasm-Detection · models run in your browser (ONNX, transformers.js) or on the FastAPI backend (<code>/health</code>, <code>/models</code>, <code>/predict</code>)</footer>
 </main>
 
 <script>
@@ -131,7 +137,7 @@
 
   const $ = (id) => document.getElementById(id);
   const els = {
-    apiUrl: $("apiUrl"), model: $("model"), demo: $("demo"), text: $("text"), count: $("count"),
+    engine: $("engine"), apiUrlWrap: $("apiUrlWrap"), apiUrl: $("apiUrl"), model: $("model"), demo: $("demo"), text: $("text"), count: $("count"),
     result: $("result"), history: $("history"), dot: $("statusDot"), statusText: $("statusText"), examples: $("examples"),
   };
 
@@ -140,14 +146,35 @@
   let requestSeq = 0;       // ignore responses that arrive out of order
   let history = [];
 
+  // ---------- in-browser models ----------
+  // The fine-tuned models, exported to ONNX and hosted on the Hugging Face Hub.
+  // transformers.js downloads them once, caches them in the browser, and runs them locally.
+  // F1 is measured on the test set with these exact ONNX files.
+  const TRANSFORMERS_JS = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+  const HF_USER = "Adham38981q";
+  const BROWSER_MODELS = [
+    { id: "electra-small-int8", repo: `${HF_USER}/sarcasm-electra-small-onnx`, dtype: "q8", name: "ELECTRA-small INT8 · 14 MB (F1 0.898)" },
+    { id: "roberta-base", repo: `${HF_USER}/sarcasm-roberta-base-onnx`, dtype: "q8", name: "RoBERTa-base INT8 · 125 MB (F1 0.935)" },
+    { id: "bert-base", repo: `${HF_USER}/sarcasm-bert-base-onnx`, dtype: "q8", name: "BERT-base INT8 · 110 MB (F1 0.921)" },
+    { id: "deberta-v3-small", repo: `${HF_USER}/sarcasm-deberta-v3-small-onnx`, dtype: "q8", name: "DeBERTa-v3-small (INT8 embeddings) · 273 MB (F1 0.923)" },
+    { id: "albert-base-v2", repo: `${HF_USER}/sarcasm-albert-base-v2-onnx`, dtype: "fp32", name: "ALBERT-base-v2 · 47 MB (F1 0.922)" },
+    { id: "distilbert", repo: `${HF_USER}/sarcasm-distilbert-onnx`, dtype: "q8", name: "DistilBERT INT8 · 67 MB (F1 0.915)" },
+    { id: "electra-small", repo: `${HF_USER}/sarcasm-electra-small-onnx`, dtype: "fp32", name: "ELECTRA-small · 54 MB (F1 0.903)" },
+  ];
+  const DEFAULT_BROWSER_MODEL = "electra-small-int8";
+
+  const isLiveSite = location.hostname.endsWith("github.io");
   const saved = JSON.parse(localStorage.getItem("sarcasm-ui") || "{}");
   if (saved.apiUrl) els.apiUrl.value = saved.apiUrl;
   if (saved.demo) els.demo.checked = true;
-  const persist = () => localStorage.setItem("sarcasm-ui",
-    JSON.stringify({ apiUrl: els.apiUrl.value, demo: els.demo.checked, model: els.model.value }));
+  els.engine.value = saved.engine || (isLiveSite ? "browser" : "api");
+  const persist = () => localStorage.setItem("sarcasm-ui", JSON.stringify(
+    { engine: els.engine.value, apiUrl: els.apiUrl.value, demo: els.demo.checked, model: els.model.value }));
 
   const apiBase = () => els.apiUrl.value.trim().replace(/\/+$/, "");
   const isDemo = () => els.demo.checked;
+  const isBrowser = () => !isDemo() && els.engine.value === "browser";
+  const syncEngineUi = () => { els.apiUrlWrap.style.display = els.engine.value === "browser" ? "none" : ""; };
 
   function escapeHtml(s) {
     return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -161,6 +188,7 @@
   // ---------- API health ----------
   async function checkHealth() {
     if (isDemo()) { setStatus("warn", "Demo mode: API not used"); return; }
+    if (isBrowser()) { setStatus("ok", "Runs in your browser"); return; }
     try {
       const r = await fetch(apiBase() + "/health", { signal: AbortSignal.timeout(4000) });
       if (!r.ok) throw new Error("HTTP " + r.status);
@@ -175,7 +203,10 @@
   // ---------- model list (GET /models is optional) ----------
   async function loadModels() {
     let models = FALLBACK_MODELS, def = "";
-    if (!isDemo()) {
+    if (isBrowser()) {
+      models = BROWSER_MODELS;
+      def = DEFAULT_BROWSER_MODEL;
+    } else if (!isDemo()) {
       try {
         const r = await fetch(apiBase() + "/models", { signal: AbortSignal.timeout(4000) });
         if (r.ok) {
@@ -204,8 +235,53 @@
     }), 80 + (h % 120)));
   }
 
+  let transformers = null;
+  const pipes = new Map();   // model id -> Promise of a transformers.js pipeline
+
+  function showDownload(m, files) {
+    let loaded = 0, total = 0;
+    for (const f of Object.values(files)) { loaded += f.loaded; total += f.total; }
+    const pct = total ? Math.round((loaded / total) * 100) : 0;
+    els.result.innerHTML = `<p class="placeholder">Downloading ${escapeHtml(m.name)}: ${pct}%
+      (${(loaded / 1e6).toFixed(0)} / ${(total / 1e6).toFixed(0)} MB). This happens once; the model is then cached in your browser.</p>
+      <div class="bar"><div style="width:${pct}%; background:var(--accent, #257de0)"></div></div>`;
+  }
+
+  function getPipe(m) {
+    if (!pipes.has(m.id)) {
+      const files = {};
+      const p = (async () => {
+        transformers = transformers || await import(TRANSFORMERS_JS);
+        return transformers.pipeline("text-classification", m.repo, {
+          dtype: m.dtype,
+          progress_callback: (e) => {
+            if (e.status !== "progress" || !e.total) return;
+            files[e.file] = { loaded: e.loaded, total: e.total };
+            if (els.model.value === m.id) showDownload(m, files);
+          },
+        });
+      })();
+      p.catch(() => pipes.delete(m.id));   // allow a retry after a network error
+      pipes.set(m.id, p);
+    }
+    return pipes.get(m.id);
+  }
+
+  async function browserPredict(text) {
+    const m = BROWSER_MODELS.find((x) => x.id === els.model.value) || BROWSER_MODELS[0];
+    let classify;
+    try { classify = await getPipe(m); }
+    catch (e) { throw new Error(`Couldn't download ${m.name}: ${e.message}`); }
+    const t0 = performance.now();
+    const [top] = await classify(text);
+    const cls = top.label === "Sarcastic" ? 1 : 0;
+    return { label: top.label, predicted_class: cls, confidence: top.score, model: m.id,
+             latency_ms: Math.round(performance.now() - t0) };
+  }
+
   async function predict(text) {
     if (isDemo()) return fakePredict(text);
+    if (isBrowser()) return browserPredict(text);
     const body = { text };
     if (els.model.value) body.model = els.model.value;
     const r = await fetch(apiBase() + "/predict", {
@@ -284,7 +360,7 @@
     try {
       const res = await predict(text);
       if (seq !== requestSeq) return;           // a newer request has started
-      const ms = Math.round(performance.now() - t0);
+      const ms = res.latency_ms ?? Math.round(performance.now() - t0);
       renderResult(res, ms);
       addHistory(text, res, ms);
     } catch (e) {
@@ -295,7 +371,7 @@
         setTimeout(() => { if (seq === requestSeq) run(); }, LOADING_RETRY_MS);
         return;
       }
-      const offline = e instanceof TypeError;   // fetch network / CORS failure
+      const offline = !isBrowser() && e instanceof TypeError;   // fetch network / CORS failure
       renderError(offline
         ? `Can't reach the API at ${apiBase()}. Start it with "uvicorn app:app --reload" in the api/ folder, and make sure CORS is enabled.`
         : e.message);
@@ -319,6 +395,9 @@
   });
   els.text.addEventListener("input", schedule);
   els.model.addEventListener("change", () => { persist(); run(); });
+  els.engine.addEventListener("change", () => {
+    syncEngineUi(); persist(); checkHealth(); loadModels().then(run);
+  });
   els.demo.addEventListener("change", () => {
     document.body.classList.toggle("demo", isDemo());
     persist(); checkHealth(); loadModels().then(run);
@@ -326,6 +405,7 @@
   els.apiUrl.addEventListener("change", () => { persist(); checkHealth(); loadModels(); });
 
   document.body.classList.toggle("demo", isDemo());
+  syncEngineUi();
   checkHealth();
   loadModels();
   setInterval(checkHealth, HEALTH_EVERY_MS);
