@@ -17,7 +17,6 @@ Features:
 - API status indicator, refreshed every 10 s from `GET /health`.
 - Model selector, filled from `GET /models`. Every fine-tuned model of the team can be picked. If a model is still downloading on the API side, the page retries automatically.
 - Clear error messages for an empty or invalid input, a model that isn't loaded, or an API that is offline.
-- **Demo mode** (checkbox): gives fake results so you can try the UI without the backend. A "DEMO MODE" badge shows while it is on.
 
 ## How to run
 
