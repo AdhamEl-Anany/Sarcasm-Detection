@@ -51,11 +51,10 @@ Sarcasm-Detection/
 | `01_Sarcasm_Data_and_Baseline.ipynb` | Exploratory analysis, preprocessing, the shared split, TF-IDF + Logistic Regression baseline |
 | `02_Sarcasm_DistilBERT.ipynb` | DistilBERT fine-tuning and evaluation |
 | `03_Sarcasm_BERT.ipynb` | BERT-base fine-tuning and evaluation |
+| `04_Sarcasm_RoBERTa.ipynb` | RoBERTa-base fine-tuning and evaluation |
 | `05_Sarcasm_ALBERT.ipynb` | ALBERT-base-v2 fine-tuning and evaluation |
 | `06_Sarcasm_ELECTRA_small.ipynb` | ELECTRA-small fine-tuning, evaluation, and dynamic INT8 quantization |
 | `07_Sarcasm_DeBERTa_v3_small.ipynb` | DeBERTa-v3-small fine-tuning and evaluation |
-
-The RoBERTa notebook (`04`) will be added when it is finished.
 
 ---
 
@@ -80,7 +79,8 @@ All scores are on the **test set** (2,851 headlines). Precision, recall, and F1 
 |---|---|---|---|---|---|---|---|---|
 | TF-IDF + LogReg (baseline) | 0.7836 | 0.7739 | 0.7699 | 0.7719 | 0.02 | 0.7 | 3 | 0.05 |
 | DistilBERT | 0.9256 | 0.9040 | 0.9440 | 0.9235 | 67.0 | 268.8 | 139 | 0.30 |
-| BERT-base | 0.9302 | 0.9333 | 0.9189 | **0.9260** | 109.5 | 438.9 | 247 | 0.48 |
+| BERT-base | 0.9302 | 0.9333 | 0.9189 | 0.9260 | 109.5 | 438.9 | 247 | 0.48 |
+| RoBERTa-base | **0.9386** | 0.9610 | 0.9078 | **0.9336** | 124.6 | 503.4 | 260 | 0.52 |
 | ALBERT-base-v2 | 0.9235 | 0.8968 | 0.9484 | 0.9219 | 11.7 | 49.0 | 197 | 0.83 |
 | ELECTRA-small | 0.9071 | 0.8996 | 0.9056 | 0.9026 | – | 51.7 | – | 6.69 † |
 | DeBERTa-v3-small | 0.9302 | 0.9447 | 0.9063 | 0.9251 | 141.9 | 570.1 | 341 | 1.86 |
@@ -92,11 +92,12 @@ All scores are on the **test set** (2,851 headlines). Precision, recall, and F1 
 
 ### Discussion
 
-- **All transformers beat the baseline by a wide margin.** F1 rises from 0.772 to 0.90–0.93, a gain of about 13–15 points. The baseline only sees word counts. The transformers capture word order and context, which sarcasm depends on.
-- **The top four are within 0.5 F1 points of each other.** BERT-base, DeBERTa-v3-small, DistilBERT, and ALBERT score between 0.922 and 0.926. At this level, the differences are about the size of run-to-run noise.
-- **Best accuracy: BERT-base** (F1 0.926). DeBERTa-v3-small is just behind but is the largest model on disk. Most of its size comes from its 128k-token vocabulary.
-- **Best trade-off: ALBERT-base-v2.** It reaches F1 0.922 at only 49 MB, about 9× smaller than BERT-base. This comes from cross-layer parameter sharing.
-- **Precision vs recall:** DistilBERT and ALBERT lean toward recall (they catch more sarcastic headlines). DeBERTa and BERT lean toward precision (fewer false alarms).
+- **All transformers beat the baseline by a wide margin.** F1 rises from 0.772 to 0.90–0.93, a gain of about 13–16 points. The baseline only sees word counts. The transformers capture word order and context, which sarcasm depends on.
+- **Best accuracy: RoBERTa-base** (F1 0.934, accuracy 0.939). It was pretrained on far more text than BERT, including news and web data, which suits headlines. It is also the most precise model (0.961): when it says "sarcastic", it is almost always right.
+- **The next four are within 0.5 F1 points of each other.** BERT-base, DeBERTa-v3-small, DistilBERT, and ALBERT score between 0.922 and 0.926. At this level, the differences are about the size of run-to-run noise.
+- **Size:** DeBERTa-v3-small is the largest model on disk (570 MB). Most of its size comes from its 128k-token vocabulary.
+- **Best trade-off: ALBERT-base-v2.** It reaches F1 0.922 at only 49 MB, about 10× smaller than RoBERTa. This comes from cross-layer parameter sharing.
+- **Precision vs recall:** DistilBERT and ALBERT lean toward recall (they catch more sarcastic headlines). RoBERTa, DeBERTa, and BERT lean toward precision (fewer false alarms).
 
 ### Quantization (ELECTRA-small)
 
@@ -190,7 +191,7 @@ More details are in [`frontend/README.md`](frontend/README.md).
 |---|---|---|---|
 | 1 | [@mariammohammed12395](https://github.com/mariammohammed12395) | DistilBERT | Data & preprocessing |
 | 2 | [@toqaaashraf62-star](https://github.com/toqaaashraf62-star) | BERT-base | Baseline model |
-| 3 | – | RoBERTa | Evaluation & comparison |
+| 3 | [@Maria-Victor](https://github.com/Maria-Victor) | RoBERTa | Evaluation & comparison |
 | 4 | [@venomaigo230-boop](https://github.com/venomaigo230-boop) | ALBERT | Explainability |
 | 5 | [@YMo-svg](https://github.com/YMo-svg) | ELECTRA-small | FastAPI & quantization |
 | 6 | [@AdhamEl-Anany](https://github.com/AdhamEl-Anany) | DeBERTa-v3-small | Front end & real-time |
