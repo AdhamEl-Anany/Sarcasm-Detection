@@ -82,10 +82,9 @@ All scores are on the **test set** (2,851 headlines). Precision, recall, and F1 
 | BERT-base | 0.9302 | 0.9333 | 0.9189 | 0.9260 | 109.5 | 438.9 | 247 | 0.48 | 17.99 |
 | RoBERTa-base | **0.9386** | 0.9610 | 0.9078 | **0.9336** | 124.6 | 503.4 | 260 | 0.52 | 20.68 |
 | ALBERT-base-v2 | 0.9235 | 0.8968 | 0.9484 | 0.9219 | 11.7 | 49.0 | 197 | 0.83 | 24.34 |
-| ELECTRA-small | 0.9071 | 0.8996 | 0.9056 | 0.9026 | 13.5 | 51.7 | 140 | 6.69 † | 3.96 |
+| ELECTRA-small | 0.9071 | 0.8996 | 0.9056 | 0.9026 | 13.5 | 51.7 | 215 | 0.36 | 3.96 |
 | DeBERTa-v3-small | 0.9302 | 0.9447 | 0.9063 | 0.9251 | 141.9 | 570.1 | 341 | 1.86 | 21.58 |
 
-† ELECTRA's inference time was measured on **CPU**. All other transformers were timed on a T4 GPU, so this number is not directly comparable.
 ‡ All transformers timed the same way on the same CPU (4 threads, whole test set, batch 64, FP32 PyTorch), so this column compares every model fairly. ELECTRA-small INT8 takes 3.31 ms on the same setup.
 "–" means the value is not reported in that model's notebook.
 

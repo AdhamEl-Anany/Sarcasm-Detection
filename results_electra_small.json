@@ -1,26 +1,28 @@
 {
   "model": "ELECTRA-small",
-  "params_M": 13.549,
   "base_checkpoint": "google/electra-small-discriminator",
-  "fp32_model_size_mb": 51.71,
-  "int8_state_dict_size_mb": 24.54,
-  "fp32_cpu_inference_ms_per_headline": 6.692,
-  "int8_cpu_inference_ms_per_headline": 6.361,
+  "seed": 42,
+  "max_length": 64,
+  "epochs": 3,
   "test_metrics_fp32": {
-    "accuracy": 0.90705,
-    "precision": 0.899634,
-    "recall": 0.905605,
-    "f1": 0.902609
+    "accuracy": 0.9070501578393546,
+    "precision": 0.8996336996336997,
+    "recall": 0.9056047197640118,
+    "f1": 0.9026093348033811
   },
   "test_metrics_int8": {
-    "accuracy": 0.904595,
-    "precision": 0.896199,
-    "recall": 0.90413,
-    "f1": 0.900147
+    "accuracy": 0.9045948789898282,
+    "precision": 0.8961988304093568,
+    "recall": 0.9041297935103245,
+    "f1": 0.9001468428781204
   },
-  "quantization": "Dynamic INT8",
-  "training_time_seconds": 140.2,
-  "fp32_gpu_inference_ms_per_headline": null,
+  "fp32_model_size_mb": 51.709,
+  "int8_state_dict_size_mb": 24.543,
+  "fp32_cpu_inference_ms_per_headline": 7.3467,
+  "int8_cpu_inference_ms_per_headline": 6.4264,
+  "training_time_seconds": 215.12,
+  "params_M": 13.549,
+  "fp32_gpu_inference_ms_per_headline": 0.3648,
   "int8_gpu_inference_ms_per_headline": null,
-  "int8_gpu_inference_ms_per_headline_note": "Not applicable: PyTorch dynamic INT8 quantization runs on CPU only."
+  "quantization": "PyTorch dynamic quantization of torch.nn.Linear layers to qint8"
 }
