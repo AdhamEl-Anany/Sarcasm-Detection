@@ -5,18 +5,11 @@ A single-file web client (`index.html`, plain HTML + JavaScript, no build step).
 **Live version:** https://adhamel-anany.github.io/Sarcasm-Detection/ (GitHub Pages serves the `gh-pages` branch, which holds a copy of this folder. To publish changes: `git subtree push --prefix frontend origin gh-pages`).
 
 The page can run the models in two ways (the **Runs on** selector):
-- **Your browser (no server):** transformers.js downloads the ONNX models from the Hugging Face Hub, caches them, and runs them locally. Default on the live website.
-- **FastAPI server:** the page calls the team's API. Default when the page is opened locally.
+- **FastAPI server (default):** the page calls the team API. The live website uses the hosted API at https://sarcasm-detection-api.vercel.app (`hosted_api/` in this repo, deployed on Vercel's free plan; it redeploys by itself on every push to `main`). A page opened locally uses `http://127.0.0.1:8000`.
+- **Your browser (no server):** transformers.js downloads the ONNX models from the Hugging Face Hub, caches them, and runs them locally. The page switches to this automatically if the API cannot be reached.
 
-To use the API from a phone or another computer, expose it with a [Cloudflare quick tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/):
-
-```
-cloudflared tunnel --url http://127.0.0.1:8000
-```
-
-Then add the printed address to the live site's link, for example
-`https://adhamel-anany.github.io/Sarcasm-Detection/?api=https://example.trycloudflare.com`.
-The page switches to "FastAPI server" with that address. The tunnel works only while the computer and the API are running, and its address changes every time it starts.
+To try another API address, add it to the link, for example
+`https://adhamel-anany.github.io/Sarcasm-Detection/?api=https://example.com`.
 
 Features:
 - **Real-time:** the headline is sent to the API 300 ms after you stop typing. The result updates without pressing a button.
