@@ -41,6 +41,7 @@ loaded = {}   # model id -> (tokenizer, model)
 errors = {}   # model id -> last loading error
 loading = set()
 lock = threading.Lock()
+build_lock = threading.Lock()
 
 
 def download_file(file_id, dest):
@@ -79,11 +80,14 @@ def load_model(model_id):
     cfg = MODELS[model_id]
     try:
         path = download(cfg)
-        tokenizer = AutoTokenizer.from_pretrained(str(path))
-        model = AutoModelForSequenceClassification.from_pretrained(str(path)).eval()
-        if cfg.get("int8"):
-            model = torch.ao.quantization.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)
-            model.load_state_dict(torch.load(path / cfg["int8"], map_location="cpu", weights_only=False))
+        # from_pretrained is not thread-safe: two models loading at once can end up
+        # with empty ("meta") weights, so models are built one at a time.
+        with build_lock:
+            tokenizer = AutoTokenizer.from_pretrained(str(path))
+            model = AutoModelForSequenceClassification.from_pretrained(str(path)).eval()
+            if cfg.get("int8"):
+                model = torch.ao.quantization.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)
+                model.load_state_dict(torch.load(path / cfg["int8"], map_location="cpu", weights_only=False))
         loaded[model_id] = (tokenizer, model)
         errors.pop(model_id, None)
         print(f"{model_id} loaded.")

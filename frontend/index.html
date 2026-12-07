@@ -173,6 +173,13 @@
   if (saved.apiUrl) els.apiUrl.value = saved.apiUrl;
   if (saved.demo) els.demo.checked = true;
   els.engine.value = saved.engine || (isLocal ? "api" : "browser");
+  // A shared link can point the page at an API, e.g. ?api=https://xyz.trycloudflare.com
+  const apiParam = new URLSearchParams(location.search).get("api");
+  if (apiParam && /^https?:\/\//.test(apiParam)) {
+    els.apiUrl.value = apiParam;
+    els.engine.value = "api";
+    els.demo.checked = false;
+  }
   let autoFallback = !isLocal;   // off the local machine, an unreachable API falls back to the browser once
   const persist = () => localStorage.setItem("sarcasm-ui", JSON.stringify(
     { engine: els.engine.value, apiUrl: els.apiUrl.value, demo: els.demo.checked, model: els.model.value }));
