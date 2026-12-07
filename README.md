@@ -179,11 +179,16 @@ curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json"  
 
 **Try it online: [https://adhamel-anany.github.io/Sarcasm-Detection/](https://adhamel-anany.github.io/Sarcasm-Detection/)**
 
-The website is hosted on GitHub Pages and needs no server: the fine-tuned models run **inside your browser** with [transformers.js](https://huggingface.co/docs/transformers.js).
+The website is hosted on GitHub Pages. By default it calls the team API, which is hosted for free on Vercel at a fixed address:
+**[https://sarcasm-detection-api.vercel.app](https://sarcasm-detection-api.vercel.app/docs)** (same endpoints as above: `/health`, `/models`, `POST /predict`).
+The hosted API is [`hosted_api/app.py`](hosted_api/app.py). It runs the ONNX versions of the models below with onnxruntime instead of PyTorch, so it fits in a free serverless function. It does not depend on any team member's computer.
+The first request after a quiet spell takes a few seconds; the first use of a model downloads it (2 to 7 s).
+
+The page can also run the models **inside your browser** with [transformers.js](https://huggingface.co/docs/transformers.js) (it switches to this automatically if the API cannot be reached).
 Each model was exported to ONNX, compressed, and uploaded to the Hugging Face Hub (links in [`models/README.md`](models/README.md)).
 The first time you pick a model, the browser downloads it once and caches it. After that, predictions take a few milliseconds.
 
-| Model in the browser | Format | Download | Test F1 (ONNX) | Test F1 (PyTorch) |
+| ONNX model (API and browser) | Format | Download | Test F1 (ONNX) | Test F1 (PyTorch) |
 |---|---|---|---|---|
 | ELECTRA-small INT8 | dynamic INT8 | 14 MB | 0.898 | 0.900 |
 | ELECTRA-small | FP32 | 54 MB | 0.903 | 0.903 |
@@ -205,8 +210,8 @@ Full INT8 quantization broke two models: ALBERT dropped to F1 0.852 (probably be
 - a table of recent predictions.
 
 The **Runs on** selector chooses where the model runs:
-- **Your browser (no server):** the ONNX models above. This is the default on the live website.
-- **FastAPI server:** the page calls `POST /predict` on the API (see above). The model list comes from `GET /models`. This is the default when you open the page locally.
+- **FastAPI server:** the page calls `POST /predict` on the API. The model list comes from `GET /models`. This is the default: the live website uses the hosted API, and a page opened locally uses `http://127.0.0.1:8000`.
+- **Your browser (no server):** the ONNX models above, run by transformers.js.
 
 To use it with the API locally:
 1. Start the API (see above).

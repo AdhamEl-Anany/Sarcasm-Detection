@@ -128,9 +128,9 @@
   const DEBOUNCE_MS = 300;
   const LOADING_RETRY_MS = 3000;
   const HEALTH_EVERY_MS = 10000;
-  // The team API hosted on Render (free plan: it sleeps after 15 idle minutes and takes up to a minute to wake).
-  const HOSTED_API = "https://sarcasm-detection-api.onrender.com";
-  const WAKE_TIMEOUT_MS = 90000;
+  // The team API hosted on Vercel (free plan). The first request after a quiet spell takes a few seconds.
+  const HOSTED_API = "https://sarcasm-detection-api.vercel.app";
+  const WAKE_TIMEOUT_MS = 30000;
   const MAX_LEN = 500;
   const HISTORY_SIZE = 8;
   const FALLBACK_MODELS = [{ id: "", name: "Default model (served by the API)" }];
@@ -214,7 +214,7 @@
     checking = true;
     // The first check of a remote API waits long enough for a sleeping free server to wake up.
     const waking = !isLocal && !apiSeen;
-    if (waking) setStatus("warn", "Waking up the API server (can take up to a minute)...");
+    if (waking) setStatus("warn", "Connecting to the API server...");
     try {
       const r = await fetch(apiBase() + "/health", { signal: AbortSignal.timeout(waking ? WAKE_TIMEOUT_MS : 4000) });
       if (!r.ok) throw new Error("HTTP " + r.status);

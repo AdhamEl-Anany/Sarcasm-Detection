@@ -8,6 +8,7 @@ stays loaded; at most MAX_EXTRA_MODELS other models are kept in memory at a time
 Run locally:  uvicorn app:app --port 8000   (from this folder)
 """
 import os
+import shutil
 import threading
 
 # On a serverless host (Vercel) only /tmp is writable and nothing may run after a response,
@@ -69,6 +70,9 @@ def load_model(model_id):
             options.enable_cpu_mem_arena = False
             session = ort.InferenceSession(hf_hub_download(repo_id, onnx_file), options,
                                            providers=["CPUExecutionProvider"])
+            if SERVERLESS:
+                # /tmp is small (about 500 MB) and the model is now in memory, so free the disk.
+                shutil.rmtree(os.environ["HF_HOME"], ignore_errors=True)
             with lock:
                 loaded[model_id] = (tokenizer, session)
                 if model_id != DEFAULT_MODEL:
